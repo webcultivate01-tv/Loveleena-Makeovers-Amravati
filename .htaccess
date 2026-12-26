@@ -7,3 +7,6 @@ RedirectMatch 403 /\.(?!well-known/)
 <Files "router.php">
     Require all denied
 </Files>
+
+# Pages moved into /pages: keep old links and search results working.
+RedirectMatch 301 ^/(about|bridal|contact|gallery|home-service|packages|services)\.html$ /pages/$1.html

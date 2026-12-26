@@ -1,0 +1,13 @@
+# CRM secrets and runtime data
+admin/.env
+admin/storage/sessions/*
+admin/storage/throttle/*
+admin/storage/otp_throttle/*
+admin/storage/uploads/*
+admin/storage/*.log
+!admin/storage/**/.htaccess
+
+# Media manager: uploaded photos live on the server, not in git
+uploads/*/*
+!uploads/*/.gitkeep
+uploads/captions.json

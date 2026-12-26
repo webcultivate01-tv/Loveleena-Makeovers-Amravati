@@ -1,0 +1,9 @@
+# Site root: keep repository and development files off the web.
+Options -Indexes
+
+# .git, .env, .gitignore ... (/.well-known stays reachable for SSL certificates)
+RedirectMatch 403 /\.(?!well-known/)
+
+<Files "router.php">
+    Require all denied
+</Files>

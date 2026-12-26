@@ -1,0 +1,38 @@
+# Loveena CRM — served at /admin. Everything that is not a real file goes to index.php.
+
+# --- Never serve .env (credentials) ---
+<FilesMatch "^\.env">
+    Require all denied
+</FilesMatch>
+
+# --- Block direct access to app code, config, SQL and stored data ---
+RedirectMatch 403 ^/admin/(app|config|database|storage)(/.*)?$
+
+Options -Indexes
+DirectoryIndex index.php
+
+RewriteEngine On
+RewriteBase /admin/
+
+# Real files/folders (CSS, JS, images) are served directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Otherwise hand the request to the front controller
+RewriteRule ^ index.php [L]
+
+# --- Speed: compress text responses and cache static assets ---
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml
+</IfModule>
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+</IfModule>

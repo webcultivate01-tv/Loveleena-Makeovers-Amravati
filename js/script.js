@@ -107,13 +107,36 @@ document.addEventListener("DOMContentLoaded", function () {
   var toggle = document.querySelector(".nav-toggle");
   var navLinks = document.querySelector(".nav-links");
   if (toggle && navLinks) {
+    /* "Book Your Date" inside the sidebar, copied from the header button */
+    var bookBtn = document.querySelector(".header-actions .btn-cream");
+    if (bookBtn) {
+      var navBook = bookBtn.cloneNode(true);
+      navBook.classList.add("nav-book");
+      navLinks.appendChild(navBook);
+    }
+    var backdrop = document.createElement("div");
+    backdrop.className = "nav-backdrop";
+    navLinks.parentNode.appendChild(backdrop);
+    toggle.setAttribute("aria-expanded", "false");
+    var setMenu = function (open) {
+      navLinks.classList.toggle("is-open", open);
+      backdrop.classList.toggle("is-open", open);
+      toggle.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      document.documentElement.style.overflow = open ? "hidden" : "";
+    };
     toggle.addEventListener("click", function () {
-      navLinks.classList.toggle("is-open");
+      setMenu(!navLinks.classList.contains("is-open"));
+    });
+    backdrop.addEventListener("click", function () { setMenu(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") setMenu(false);
+    });
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 1100) setMenu(false);
     });
     navLinks.querySelectorAll("a").forEach(function (link) {
-      link.addEventListener("click", function () {
-        navLinks.classList.remove("is-open");
-      });
+      link.addEventListener("click", function () { setMenu(false); });
     });
   }
 
@@ -132,7 +155,8 @@ document.addEventListener("DOMContentLoaded", function () {
     var showSlide = function (index) {
       slides.forEach(function (s, i) { s.classList.toggle("is-active", i === index); });
       dots.forEach(function (d, i) { d.classList.toggle("is-active", i === index); });
-      if (index !== current) replayText();
+      /* phones: the text stays put and only the photo changes */
+      if (index !== current && !window.matchMedia("(max-width: 700px)").matches) replayText();
       current = index;
     };
     dots.forEach(function (dot, i) {
@@ -580,3 +604,16 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 });
+
+// Services hero: repeat the tile columns so the wall covers the full width
+(function () {
+  var grid = document.querySelector('.menu-hero .tile-grid');
+  if (!grid) return;
+  var cols = Array.prototype.slice.call(grid.children);
+  for (var i = cols.length; i < 11; i++) {
+    var copy = cols[i % cols.length].cloneNode(true);
+    copy.style.animationDirection = i % 2 ? 'reverse' : 'normal';
+    copy.style.animationDelay = (-i * 7) + 's';
+    grid.appendChild(copy);
+  }
+})();
